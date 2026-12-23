@@ -14,3 +14,12 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
     }
   }
 }
+const skyMotionToggle = document.querySelector(".sky-motion-toggle");
+if (skyMotionToggle) {
+  const sky = skyMotionToggle.closest(".hero-band");
+  skyMotionToggle.hidden = false;
+  skyMotionToggle.addEventListener("click", () => {
+    const paused = sky.classList.toggle("sky-paused");
+    skyMotionToggle.textContent = paused ? "Resume sky motion" : "Pause sky motion";
+  });
+}

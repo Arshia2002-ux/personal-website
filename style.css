@@ -32,12 +32,76 @@ nav a:hover { color: var(--teal); text-decoration: underline; }
 .hero-band {
   position: relative;
   isolation: isolate;
-  background:
-    linear-gradient(90deg, #101b32d9, #101b32a8 48%, #101b325c),
-    url("telecom-towers.jpg") left 42% / cover no-repeat,
-    #141f31;
+  overflow: clip;
+  background: #141f31;
   color: var(--ivory);
   border-bottom: 1px solid var(--line);
+}
+.hero-band::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #101b32d9, #101b32a8 48%, #101b325c),
+    url("telecom-towers.jpg") left 42% / cover no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hero-band::after {
+      top: -40px;
+      animation: hero-photo-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 500px;
+    }
+  }
+}
+@keyframes hero-photo-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(40px); }
+}
+.sky-satellite { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-band::before { animation: sky-twinkle 2s ease-in-out infinite; }
+  .sky-satellite {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f8f2de;
+    box-shadow: 0 0 12px 3px #dbe8ffb3;
+    animation: sky-satellite-pass 5s linear infinite;
+  }
+  .sky-motion-toggle:not([hidden]) { display: block; }
+}
+.sky-motion-toggle {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  right: 1rem;
+  bottom: .6rem;
+  padding: .2rem .45rem;
+  border: 1px solid #c2d0e4;
+  border-radius: 4px;
+  background: #141f31;
+  color: var(--ivory);
+  font: inherit;
+  font-size: .7rem;
+  cursor: pointer;
+}
+.sky-paused::before, .sky-paused .sky-satellite { animation-play-state: paused; }
+@keyframes sky-twinkle {
+  0%, 100% { opacity: .3; }
+  48% { opacity: 1; filter: brightness(2) drop-shadow(0 0 3px #e4efff); }
+}
+@keyframes sky-satellite-pass {
+  from { left: 40%; top: 2rem; opacity: 0; }
+  14%, 82% { opacity: .95; }
+  to { left: 96%; top: .55rem; opacity: 0; }
 }
 .hero-band::before {
   content: "";
@@ -323,15 +387,18 @@ h3 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); }
 .contact-arrow { color: var(--orange-on-dark); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .section.reveal { animation: section-reveal 650ms cubic-bezier(.2, .6, .3, 1) both; }
+  .section.reveal {
+    transform-origin: center top;
+    animation: section-reveal 720ms cubic-bezier(.2, .65, .3, 1);
+  }
   .contact-link { transition: background-color 180ms ease, border-color 180ms ease; }
   .contact-arrow { transition: transform 180ms ease; }
   .contact-link:hover .contact-arrow, .contact-link:focus-visible .contact-arrow { transform: translate(2px, -2px); }
 }
 
 @keyframes section-reveal {
-  from { opacity: .5; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: .7; transform: perspective(1100px) translateY(20px) rotateX(-6deg); }
+  to { opacity: 1; transform: perspective(1100px) translateY(0) rotateX(0deg); }
 }
 .cv-download {
   display: inline-flex;
@@ -365,7 +432,7 @@ h3 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); }
   .hero { grid-template-columns: 1fr; }
   .project-list > .project:has(> .card-image), .project-list .publication-card { grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr); }
   .hero { padding-bottom: 3.3rem; }
-  .hero-band {
+  .hero-band::after {
     background-position: left top, 24% center;
   }
 }
