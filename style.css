@@ -61,21 +61,8 @@ nav a:hover { color: var(--teal); text-decoration: underline; }
   from { transform: translateY(0); }
   to { transform: translateY(40px); }
 }
-.sky-satellite { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .sky-satellite {
-    display: block;
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-    top: 1%;
-    left: 0;
-    width: 100%;
-    height: clamp(80px, 14vw, 150px);
-    background: url("cassini.png") left center / auto 100% no-repeat;
-    filter: saturate(.75) drop-shadow(0 2px 5px #090f20);
-    animation: sky-satellite-pass 18s linear infinite;
-  }
+  .hero-band::before { animation: sky-twinkle 2s ease-in-out infinite; }
   .sky-motion-toggle:not([hidden]) { display: block; }
 }
 .sky-motion-toggle {
@@ -93,11 +80,10 @@ nav a:hover { color: var(--teal); text-decoration: underline; }
   font-size: .7rem;
   cursor: pointer;
 }
-.sky-paused .sky-satellite { animation-play-state: paused; }
-@keyframes sky-satellite-pass {
-  from { transform: translate(32%, 24px); opacity: 0; }
-  13%, 86% { opacity: .78; }
-  to { transform: translate(102%, -12px); opacity: 0; }
+.hero-band.sky-paused::before { animation-play-state: paused; }
+@keyframes sky-twinkle {
+  0%, 100% { opacity: .3; }
+  48% { opacity: 1; filter: brightness(2) drop-shadow(0 0 3px #e4efff); }
 }
 .hero-band::before {
   content: "";
