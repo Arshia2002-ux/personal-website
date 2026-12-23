@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OFDM Simulations — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="wrap paper-page">
+    <a href="pet-projects.html">← All pet projects</a>
+    <h1>OFDM Simulations</h1>
+    <p>Two MATLAB projects on orthogonal frequency-division multiplexing (OFDM), from modeling channel impairments to adapting the signal to the channel.</p>
+
+    <section class="section" id="frequency-offset" aria-labelledby="offset-heading">
+      <h2 id="offset-heading">OFDM Link Simulation</h2>
+      <p>I built an OFDM transmitter, multipath channel, and receiver in MATLAB. I tested how noise, fading, delay spread, and carrier frequency offset affect bit error rate (BER).</p>
+      <figure class="project-figure">
+        <img src="ofdm-frequency-offset.png" alt="BPSK error rate increases with frequency offset even after common phase correction." width="920" height="712">
+        <figcaption>Project 5, Figure 7. At a fixed 6 dB energy-per-bit to noise ratio, phase correction reduces BER substantially. Residual interference between subcarriers still increases BER as the offset grows.</figcaption>
+      </figure>
+      <a href="ofdm-link-simulation.html">View project →</a>
+    </section>
+
+    <section class="section" id="adaptive-bit-loading" aria-labelledby="loading-heading">
+      <h2 id="loading-heading">Channel Estimation and Adaptive Bit Loading</h2>
+      <p>I extended the simulator to estimate the channel from pilot signals and assign a modulation to each subcarrier based on channel quality. I compared pilot spacing and tested the trade-off between throughput and error rate under noise and fading.</p>
+      <figure class="project-figure">
+        <img src="ofdm-adaptive-bit-loading.png" alt="The channel gain curve sits above a color-coded map of modulation choices across subcarriers at four SNR levels." width="724" height="572" loading="lazy">
+        <figcaption>Project 6, Figure 11. Subcarriers in deep fades use simpler modulation or are turned off. Stronger subcarriers can carry more bits using higher-order modulation.</figcaption>
+      </figure>
+      <a href="ofdm-adaptive-bit-loading.html">View project →</a>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIMO Channel Modeling — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+  <figure class="project-banner project-banner--beamforming">
+    <img src="channel-heatmap-cover.png" alt="Illustrative heatmap of signal amplitude across 16 antenna paths over time" width="1000" height="440">
+  </figure>
+  <div class="wrap paper-page project-story">
+    <h1>MIMO Channel Modeling</h1>
+    <blockquote class="project-summary"><p>We built a MATLAB channel simulator to see how motion, antenna spacing, and scattering change what a multi-antenna radio link can carry.</p></blockquote>
+    <section class="story-step">
+      <h2>Introduction</h2>
+      <p class="story-lead">Before testing a multi-antenna receiver, we needed a way to reproduce how the radio signal changes between each pair of antennas.</p>
+      <p>We modeled a narrowband multiple-input multiple-output (MIMO) channel as a sum of paths arriving from different directions. Each path contributes a phase shift set by the antenna positions and a Doppler shift set by motion. The channel matrix \(\mathbf H(t)\) collects the gains for every transmit–receive pair. Multiplying it by the transmitted signal \(\mathbf x(t)\) gives the signal at the receive antennas before noise \(\mathbf n(t)\) is added.</p>
+      <div class="equation">\[\mathbf y(t)=\mathbf H(t)\mathbf x(t)+\mathbf n(t).\]</div>
+    </section>
+    <section class="story-step">
+      <h2>1. See how motion changes the signal over time</h2>
+      <p class="story-lead">We first checked whether a higher Doppler shift made the simulated signal fade faster.</p>
+      <p>In <a href="#channel-fig-1">Figure 1</a>, the 100 Hz traces on the left have many more peaks and dips than the 15 Hz traces on the right over the same time window. We also checked that the average power stayed close to one and that the measured time correlation followed the Clarke model. Higher Doppler means a channel measurement becomes outdated sooner.</p>
+      <figure class="project-figure" id="channel-fig-1">
+        <a href="channel-doppler-time.png"><img src="channel-doppler-time.png" alt="Open channel envelope comparison at 100 and 15 Hz" width="1152" height="412"></a>
+        <figcaption><strong>Figure 1.</strong> The channel magnitude varies faster at 100 Hz than at 15 Hz.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>2. Check the same effect in frequency</h2>
+      <p class="story-lead">The faster changes in time should also show up as a wider range of Doppler frequencies.</p>
+      <p>In <a href="#channel-fig-2">Figure 2</a>, the dashed limits are near ±100 Hz in the left panel and ±15 Hz in the right panel. The widest Doppler shifts come from paths arriving along the direction of motion. This check concerns the spectrum of the changing channel gain over time.</p>
+      <figure class="project-figure" id="channel-fig-2">
+        <a href="channel-doppler-spectrum.png"><img src="channel-doppler-spectrum.png" alt="Open measured Doppler spectra with 100 and 15 Hz limits" width="1170" height="423" loading="lazy"></a>
+        <figcaption><strong>Figure 2.</strong> The measured spectra spread out as the maximum Doppler shift increases.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>3. Check the fading distributions</h2>
+      <p class="story-lead">We checked whether the simulator produced the expected mix of strong signals and deep fades.</p>
+      <p>With only scattered paths, the signal magnitude followed a Rayleigh distribution. Adding a strong direct path produced a Rician distribution. We also combined the powers from four independent receive branches using maximum-ratio combining. The total followed the expected Gamma distribution. When branches were correlated, their powers tended to rise and fall together, reducing the benefit of combining.</p>
+    </section>
+    <section class="story-step">
+      <h2>4. Measure what antenna correlation costs</h2>
+      <p class="story-lead">Finally, we looked at what happens to capacity when antenna paths look more alike.</p>
+      <p>We varied antenna spacing and the spread of arrival and departure angles to change how strongly the paths were correlated. At 10 dB SNR in <a href="#channel-fig-3">Figure 3</a>, the nearly uncorrelated 2×2 case is farthest to the right. At a given percentile, it supports a higher rate than the more correlated cases. We also compared the strongest channel modes across those cases to check how correlation changes the available paths for sending separate streams.</p>
+      <figure class="project-figure" id="channel-fig-3">
+        <a href="channel-capacity-cdf.png"><img src="channel-capacity-cdf.png" alt="Open capacity distribution for the 1-by-2 and three 2-by-2 cases" width="754" height="545" loading="lazy"></a>
+        <figcaption><strong>Figure 3.</strong> The vertical axis is the fraction of simulated channels at or below the capacity on the horizontal axis. Farther right means a higher rate at the same percentile.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>Conclusion</h2>
+      <p class="story-lead">The simulator captured two limits that matter for later projects: how long a channel estimate stays useful and how many distinct paths the array can use.</p>
+      <p>The time and Doppler checks agreed with the expected fading model, and the capacity comparison showed why extra antennas are most useful when their paths are sufficiently distinct. We used this channel model as a foundation for the <a href="beamforming-interference.html">beamforming project</a>.</p>
+    </section>
+    <a class="project-back" href="pet-projects.html">← All pet projects</a>
+  </div>
+</main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIMO Spatial Multiplexing and Beamforming — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+    <figure class="project-banner project-banner--beamforming">
+      <img src="mimo-lobe-cover.png" alt="MATLAB illustration of a rainbow-colored antenna beam and surrounding side lobes" width="761" height="436">
+    </figure>
+    <div class="wrap paper-page project-story">
+      <h1>MIMO Spatial Multiplexing and Beamforming</h1>
+      <blockquote class="project-summary"><p>We built a MATLAB link to see how well multiple antennas can send separate data streams at the same time.</p></blockquote>
+      <section class="story-step">
+        <h2>Introduction</h2>
+        <p class="story-lead">Sending more than one stream at once makes better use of the same bandwidth, provided the receiver can separate the streams.</p>
+        <p>In a multiple-input multiple-output (MIMO) link, each receive antenna picks up a different mixture of the transmitted signals. We simulated links with two transmit and two receive antennas, then repeated the comparison with four of each. We counted the fraction of bits decoded incorrectly, called the bit error rate (BER).</p>
+        <div class="equation">
+          \[\mathbf r=\sqrt{\frac{E_s}{N_t}}\,\mathbf H\mathbf s+\mathbf n.\]
+          <p>The vector \(\mathbf s\) contains the transmitted symbols. The channel matrix \(\mathbf H\) tells us how each transmit antenna contributes to each receive antenna. The receiver sees their sum plus noise \(\mathbf n\), with the total symbol energy \(E_s\) divided across \(N_t\) transmit antennas.</p>
+        </div>
+      </section>
+      <section class="story-step">
+        <h2>1. Compare receivers on the same signal</h2>
+        <p class="story-lead">We started by giving each receiver the same channel information and asking which one recovered the most bits.</p>
+        <p>Zero forcing separates the streams by undoing the channel mixture, which can also amplify noise. Ordered successive interference cancellation with minimum mean-square error filtering (SIC+MMSE) detects one stream at a time, subtracts it, and moves to the next. Maximum likelihood (ML) checks possible symbol combinations and selects the one that best matches what arrived. It has to test more combinations as the number of streams or symbol choices grows.</p>
+        <p>In <a href="#mimo-fig-1">Figure 1</a>, compare the pink ML curve with the blue SIC+MMSE curve near 14 dB. ML gives fewer errors in this test. The red zero-forcing points closely follow the dashed theory curve, which gave us a check on the simulator. The orange curve is a one-transmit-antenna comparison that needs a much larger modulation alphabet to carry the same 16 bits per second per hertz.</p>
+        <figure class="project-figure" id="mimo-fig-1">
+          <a href="mimo-detector-comparison.png"><img src="mimo-detector-comparison.png" width="660" height="381" alt="Open full-size error-rate comparison of receivers in a four-by-four MIMO link" loading="lazy"></a>
+          <figcaption><strong>Figure 1.</strong> Receiver comparison for four 16-QAM streams. Lower BER is better. The single-transmitter comparison uses 65536-QAM to match the rate.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>2. See what happens when antennas hear similar mixtures</h2>
+        <p class="story-lead">The streams become harder to tell apart when the receive antennas pick up similar signals.</p>
+        <p>We compared independent fading against a two-antenna channel with receive correlation of 0.7. In <a href="#mimo-fig-2">Figure 2</a>, follow the horizontal line at a BER of \(10^{-3}\). The independent channel reaches it at about 14.1 dB. The correlated channel needs about 15.8 dB. The receiver needs more signal energy to reach the same error rate when its antennas provide less distinct observations.</p>
+        <figure class="project-figure" id="mimo-fig-2">
+          <a href="mimo-channel-correlation.png"><img src="mimo-channel-correlation.png" width="903" height="516" alt="Open full-size error-rate plot for independent and correlated receive antennas" loading="lazy"></a>
+          <figcaption><strong>Figure 2.</strong> The red correlated-channel curve needs roughly 1.8 dB more energy per bit to reach the same BER in this test.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>3. Find the weak point in equal-power beamforming</h2>
+        <p class="story-lead">We next used the channel to choose less-interfering ways for the antennas to send their streams.</p>
+        <p>Singular value decomposition (SVD) separates the channel into transmission modes, each with its own gain. We sent the same 16-QAM modulation with equal power on all four modes to hold the rate at 16 bits per second per hertz. In <a href="#mimo-fig-3">Figure 3</a>, the red weakest-stream curve is still near 2% BER at 20 dB, while the average is about 0.5%. The stronger modes carried their bits reliably, but most of the remaining errors came from the weakest mode.</p>
+        <figure class="project-figure" id="mimo-fig-3">
+          <a href="mimo-svd-streams.png"><img src="mimo-svd-streams.png" width="666" height="526" alt="Open full-size error-rate plot for the four SVD transmission modes" loading="lazy"></a>
+          <figcaption><strong>Figure 3.</strong> The red curve is the weakest mode, and the dashed curve is the average. At higher signal levels, the weakest mode still dominates the errors.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>4. Estimate the channel using a short training sequence</h2>
+        <p class="story-lead">A receiver has to learn the channel from a signal it already knows before it can decode unfamiliar data.</p>
+        <p>We sent different known pilot sequences from the transmit antennas so the receiver could estimate each channel gain separately. We compared 10, 20, and 50 pilot symbol vectors before each block of 500 data symbol vectors. In <a href="#mimo-fig-4">Figure 4</a>, the blue 20-pilot curve lies close to the black curve for a receiver that knows the true channel. That choice cost about 0.4 dB in the tested setup, and the pilots used about 3.8% of the frame.</p>
+        <div class="equation">
+          \[\text{Pilot share}=\frac{N_p}{500+N_p}.\]
+          <p>Here \(N_p\) is the number of pilot vectors. For 20 pilots, the receiver trains on 20 of the 520 vectors in each frame. More pilots make the estimate less noisy, but leave less of the frame for data.</p>
+        </div>
+        <figure class="project-figure" id="mimo-fig-4">
+          <a href="mimo-pilot-estimation.png"><img src="mimo-pilot-estimation.png" width="903" height="711" alt="Open full-size error-rate comparison for different MIMO pilot counts" loading="lazy"></a>
+          <figcaption><strong>Figure 4.</strong> The 10-pilot curve shows the largest penalty. The 20- and 50-pilot curves move progressively closer to the known-channel reference.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>Conclusion</h2>
+        <p class="story-lead">How well spatial multiplexing works depends on how distinct the streams are and how accurately the receiver knows the channel.</p>
+        <p>Ordered SIC+MMSE improved on zero forcing with less search than maximum likelihood. Correlation made separation harder, and equal-power beamforming left the weakest mode carrying more bits than it could reliably support. Pilot training brought receiver performance close to the known-channel result, with a measurable cost in frame time.</p>
+      </section>
+      <a class="project-back" href="pet-projects.html">← All pet projects</a>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beamforming and Interference Suppression — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+  <figure class="project-banner project-banner--beamforming">
+    <img class="signal-cover" src="beamforming-filled-cover.png" alt="Two filled polar patterns colored by normalized power gain, from blue at zero to orange at peak gain" width="1000" height="440">
+  </figure>
+  <div class="wrap paper-page project-story">
+    <h1>Beamforming and Interference Suppression</h1>
+    <blockquote class="project-summary"><p>We used MATLAB to test how an antenna array can strengthen a desired signal and reduce interference from other directions.</p></blockquote>
+    <section class="story-step">
+      <h2>Introduction</h2>
+      <p class="story-lead">A signal reaches each antenna at a slightly different time, and that difference gives us a way to tell directions apart.</p>
+      <p>We simulated a four-element linear array and sent QPSK symbols, which carry two bits each. We measured bit error rate (BER), the fraction of bits decoded incorrectly. First we tested a link with only background noise. Then we added unwanted transmitters and compared how each beamformer handled them.</p>
+    </section>
+    <section class="story-step">
+      <h2>1. Aim the array at the desired signal</h2>
+      <p class="story-lead">We started by lining up the desired signal across the four antennas so its copies would add together.</p>
+      <p>With independent noise at each antenna, maximum-SNR receive beamforming gave four times the signal-to-noise ratio of one antenna, about 6 dB. Transmit beamforming gave the same ideal gain at fixed total transmit power. In <a href="#beam-fig-1">Figure 1</a>, compare the upper and lower angular plots. Changing the arrival angle from 15° to 65° moves the response peak to follow the desired signal.</p>
+      <p>The banner shows those two steering angles from left to right. Both patterns use the same normalized power-gain scale. The outer boundary shows gain at each angle. Inside each lobe, the fill follows the same scale from the center outward. The color strip runs from zero gain in blue to peak gain in orange.</p>
+      <figure class="project-figure" id="beam-fig-1">
+        <a href="beamforming-direction.png"><img src="beamforming-direction.png" alt="Open receive array patterns at 15 and 65 degrees" width="1210" height="780"></a>
+        <figcaption><strong>Figure 1.</strong> The horizontal plots show gain by angle. The polar plots show the same directional response around the array.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>2. Reduce interference with MMSE</h2>
+      <p class="story-lead">A beam aimed at the desired signal can still pick up a second transmitter.</p>
+      <p>We used known pilot symbols to estimate how the desired signal and interference appeared across the antennas. The minimum mean-square error (MMSE) beamformer uses those measurements to choose antenna weights that minimize the average squared difference between its output and the known symbols.</p>
+      <div class="equation">
+        \[\mathbf w_{\mathrm{MMSE}}=\mathbf R_{rr}^{-1}\mathbf p.\]
+        <p>\(\mathbf R_{rr}\) describes how the received signals vary together across antennas. The vector \(\mathbf p\) describes how closely each received signal matches the known pilots.</p>
+      </div>
+      <p>In <a href="#beam-fig-2">Figure 2</a>, the methods perform similarly without an interferer. With two interferers, the max-SNR error curve stays high as SNR increases, while MMSE continues to improve. A stronger desired signal relative to background noise does little if the receiver still picks up the unwanted signals.</p>
+      <figure class="project-figure" id="beam-fig-2">
+        <a href="beamforming-interference.png"><img src="beamforming-interference.png" alt="Open error-rate comparison with zero, one, and two interferers" width="655" height="418" loading="lazy"></a>
+        <figcaption><strong>Figure 2.</strong> Compare the max-SNR and MMSE curves as the number of interferers increases.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>3. Learn the weights one pilot at a time</h2>
+      <p class="story-lead">We wanted to see how close a receiver could get to MMSE by making small adjustments as pilots arrived.</p>
+      <p>The least mean squares (LMS) method adjusts the antenna weights after each pilot based on the difference between the expected and actual output. In <a href="#beam-fig-3">Figure 3</a>, the LMS curve sits slightly above the estimated MMSE curve in the one-interferer test. The report puts the difference at about 0.2–0.3 dB for the chosen step size.</p>
+      <figure class="project-figure" id="beam-fig-3">
+        <a href="beamforming-lms.png"><img src="beamforming-lms.png" alt="Open LMS and estimated MMSE error-rate comparison" width="776" height="500" loading="lazy"></a>
+        <figcaption><strong>Figure 3.</strong> LMS comes close to MMSE while updating its weights one sample at a time.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>Conclusion</h2>
+      <p class="story-lead">The choice of beamformer mattered most when another transmitter was active.</p>
+      <p>Maximum-SNR weights worked well in noise alone. MMSE gave lower error rates in the interference tests, including a Rayleigh fading experiment with independently fading antennas. LMS came close in the one-interferer test and offered a simpler way to update the weights as new samples arrived.</p>
+    </section>
+    <a class="project-back" href="pet-projects.html">← All pet projects</a>
+  </div>
+</main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

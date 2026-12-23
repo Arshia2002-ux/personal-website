@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antenna Diversity in Fading Channels — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+  <figure class="project-banner">
+    <img src="diversity-channel-cover.png" alt="Illustrative MATLAB plot of four antenna paths fading at different times" width="1132" height="613">
+  </figure>
+  <div class="wrap paper-page project-story">
+    <h1>Antenna Diversity in Fading Channels</h1>
+    <blockquote class="project-summary"><p>We used MATLAB to test how multiple antennas help a radio link recover bits when the signal fades.</p></blockquote>
+    <section class="story-step">
+      <h2>Introduction</h2>
+      <p class="story-lead">When one antenna receives a weak signal, a second antenna may still have a usable copy.</p>
+      <p>That is the idea behind antenna diversity. We first checked the simulator with noise alone, then compared ways to use multiple antennas at the receiver and transmitter. Our measure was bit error rate (BER), the fraction of transmitted bits decoded incorrectly.</p>
+    </section>
+    <section class="story-step">
+      <h2>1. Check the link with noise alone</h2>
+      <p class="story-lead">We started with a channel whose performance we could predict.</p>
+      <p>We sent BPSK and QPSK through additive white Gaussian noise. BPSK carries one bit per symbol and QPSK carries two. With Gray-coded QPSK, the two schemes have the same theoretical BER at the same energy per bit. In <a href="#diversity-fig-1">Figure 1</a>, compare both panels near 8 dB. The markers follow the theoretical curves, giving us a baseline for the fading experiments.</p>
+      <figure class="project-figure" id="diversity-fig-1">
+        <a href="diversity-awgn.png"><img src="diversity-awgn.png" width="870" height="390" alt="Open BPSK and QPSK error-rate validation plots"></a>
+        <figcaption><strong>Figure 1.</strong> Simulated and theoretical error rates in a noise-only channel.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>2. Combine copies at the receiver</h2>
+      <p class="story-lead">We then asked how much a receiver gains by listening with more antennas.</p>
+      <p>Maximum-ratio combining (MRC) aligns the copies in phase and gives stronger copies more weight. With independent branch noise and known channel gains, the combined signal-to-noise ratio (SNR) is the sum of the branch SNRs.</p>
+      <div class="equation">
+        \[\gamma_{\mathrm{MRC}}=\sum_{\ell=1}^{L}\gamma_\ell.\]
+        <p>Here \(L\) is the number of receive antennas and \(\gamma_\ell\) is the SNR at antenna \(\ell\), expressed as a ratio rather than in decibels.</p>
+      </div>
+      <p>In <a href="#diversity-fig-2">Figure 2</a>, the four-antenna curve falls faster than the one-antenna curve. We also tested Nakagami fading, antenna correlation, and channel estimates from pilots. Antennas that fade together give the receiver fewer independent copies. More pilots improve the estimate but use time that could carry data.</p>
+      <figure class="project-figure" id="diversity-fig-2">
+        <a href="diversity-receive.png"><img src="diversity-receive.png" width="1008" height="390" alt="Open receive-diversity error-rate plots for different antenna counts" loading="lazy"></a>
+        <figcaption><strong>Figure 2.</strong> The curves drop faster as the receiver combines more independently faded branches.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>3. Compare three ways to transmit</h2>
+      <p class="story-lead">Finally, we moved the diversity decision to the transmitter.</p>
+      <p>Alamouti coding sends related symbols across two antennas and two time slots without requiring channel feedback at the transmitter. Antenna selection uses feedback to choose the stronger transmit antenna, and the receiver combines its copies with MRC. Maximal-ratio transmission (MRT) weights both transmit antennas using channel information to make their signals add constructively at the receiver.</p>
+      <p>In <a href="#diversity-fig-3">Figure 3</a>, compare antenna selection with perfect feedback against selection with a 10% feedback error rate. The errors make the transmitter pick the weaker antenna in some trials, raising BER. MRT gave the lowest error rates in the tested setup, with the benefit of perfect channel feedback.</p>
+      <figure class="project-figure" id="diversity-fig-3">
+        <a href="diversity-transmit.png"><img src="diversity-transmit.png" width="1050" height="402" alt="Open Alamouti, antenna selection, and maximal-ratio transmission comparison" loading="lazy"></a>
+        <figcaption><strong>Figure 3.</strong> Transmit-diversity comparison for BPSK and QPSK, including the effect of unreliable antenna-selection feedback.</figcaption>
+      </figure>
+    </section>
+    <section class="story-step">
+      <h2>Conclusion</h2>
+      <p class="story-lead">Extra antennas helped most when they gave the link different paths to work with.</p>
+      <p>Receive combining improved reliability, while correlation reduced the gain. On the transmit side, Alamouti coding offered diversity without transmitter channel feedback, while selection and MRT benefited from reliable feedback. In the <a href="mimo-spatial-multiplexing.html">next MIMO project</a>, we used multiple antennas to carry separate streams instead.</p>
+    </section>
+    <a class="project-back" href="pet-projects.html">← All pet projects</a>
+  </div>
+</main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

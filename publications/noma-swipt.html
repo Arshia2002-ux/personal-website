@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOMA-SWIPT optimization with PSO and machine learning algorithm — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="../index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#news">News</a>
+        <a href="../publications.html">Publications</a>
+        <a href="../pet-projects.html">Pet Projects</a>
+        <a href="../Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main>
+    <figure class="project-banner publication-banner publication-banner--noma">
+      <img src="noma-signal-cover.png" alt="Concept illustration of a base station transmitting data and energy to three receivers" width="1200" height="580">
+    </figure>
+    <article class="wrap paper-page publication-detail">
+    <a href="../publications.html">← All publications</a>
+    <h1>NOMA-SWIPT optimization with PSO and machine learning algorithm</h1>
+    <p class="paper-authors">Arshia Saeidifar, Khashayar Saremi, and Bahareh Akhbari</p>
+    <p class="paper-venue">2024 11th International Symposium on Telecommunications (IST), pp. 555–560</p>
+    <a class="cv-download paper-link" href="https://doi.org/10.1109/IST64061.2024.10843637">Read on IEEE Xplore <span aria-hidden="true">↗</span></a>
+    <section class="story-step">
+      <h2>Overview</h2>
+      <p>We asked how a base station can send useful data and deliver energy to wireless devices using the same signal. Non-orthogonal multiple access (NOMA) lets users share bandwidth at different power levels. Simultaneous wireless information and power transfer (SWIPT) lets each device use part of its time to decode data and the rest to harvest energy.</p>
+    </section>
+    <section class="story-step">
+      <h2>What we did</h2>
+      <p>We used particle swarm optimization (PSO) to choose the transmit power and decoding time for each user. The objective was to deliver more bits per joule while meeting minimum data-rate and harvested-energy requirements and staying within the base station’s power budget. We then trained a random forest on the optimizer’s outputs to predict power and time assignments from channel conditions.</p>
+    </section>
+    <section class="story-step">
+      <h2>What we found</h2>
+      <p>In <a href="#paper-figure">Figure 2</a>, the cost drops quickly over the early iterations, then levels off in this example run. Across the simulations, stricter harvesting requirements and higher circuit power reduced the achievable energy efficiency. The random forest predictions broadly followed the optimized values, though some predictions differed from their targets.</p>
+      <figure class="project-figure" id="paper-figure">
+        <a href="noma-convergence.png"><img src="noma-convergence.png" width="534" height="412" alt="Open the full-size particle swarm optimization cost plot"></a>
+        <figcaption>Figure 2 from the paper. Lower cost is better. The steep early drop shows where the largest improvements occurred in this run.</figcaption>
+      </figure>
+    </section>
+    </article>
+  </main>
+</body>
+</html>

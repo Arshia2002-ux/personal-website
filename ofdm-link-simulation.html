@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OFDM Link Simulation — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+    <figure class="project-banner project-banner--surface">
+      <img src="ofdm-channel-mesh-cover.png" alt="MATLAB mesh of simulated OFDM channel amplitude across frequency and symbol index" width="1110" height="616">
+    </figure>
+    <div class="wrap paper-page project-story">
+      <h1>OFDM Link Simulation</h1>
+      <blockquote class="project-summary"><p>We built a radio link in MATLAB and measured how noise, echoes, and frequency mismatch affect the number of bits it gets wrong.</p></blockquote>
+      <section class="story-step">
+        <h2>Introduction</h2>
+        <p class="story-lead">We wanted to see how an OFDM link holds up when the signal arrives late, weak, or slightly off frequency.</p>
+        <p>A carrier mismatch of just one-fifth of the subcarrier spacing raised the corrected error rate from about <strong>0.3% to 2.9%</strong>. We built an OFDM link in MATLAB to find out why, then tested what happened when echoes arrived late or weakened several neighboring frequencies at once.</p>
+        <p>Orthogonal frequency-division multiplexing (OFDM) sends data at the same time on many closely spaced frequencies called subcarriers. The receiver separates them and reads the bits on each one. We measured bit error rate (BER), the fraction of bits read incorrectly. A BER of 0.01 means about one wrong bit in every 100.</p>
+      </section>
+      <section class="story-step">
+        <h2>1. Could we trust the simulator?</h2>
+        <p class="story-lead">We started with a link whose behavior we could predict.</p>
+        <p>We grouped bits into symbols. Each symbol tells us the amplitude and phase to send on one subcarrier. The inverse fast Fourier transform (IFFT) adds those subcarriers together to build the signal.</p>
+        <div class="equation">
+          \[x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]\,e^{j2\pi kn/N}\]
+          <p>Here \(X[k]\) is the symbol assigned to subcarrier \(k\), \(N\) is the FFT size, and \(x[n]\) is the transmitted sample at index \(n\). The complex exponential generates the tone for subcarrier \(k\). The sum puts all the tones into one waveform.</p>
+        </div>
+        <p>Before sending each block, we copied its last few samples to the front. This copy, called the cyclic prefix, acts as a buffer for echoes. The receiver removes it, uses an FFT to separate the subcarriers, then uses the channel gain to undo changes in each symbol’s amplitude and phase before decoding the bits.</p>
+        <p>We checked the simulator against theory in two cases. First, we sent 16-QAM, which represents four bits with one symbol, through a channel with additive white Gaussian noise. Then we tested BPSK, which uses two phases to represent one bit, in flat Rayleigh fading. In flat fading, all subcarriers weaken or strengthen together during a block. Both tests followed the expected error curves.</p>
+      </section>
+      <section class="story-step">
+        <h2>2. Later echoes made neighboring subcarriers fade less alike</h2>
+        <p class="story-lead">Once the baseline matched theory, we added echoes to see how they changed the signal across the band.</p>
+        <p>We modeled echoes as delayed copies of the signal, with later echoes carrying less power on average. Delay spread measures how far apart those arrivals are. In <a href="#link-fig-1">Figure 1</a>, compare the red and blue curves in the right panel. At a separation of one subcarrier, correlation drops from about 0.90 for the 100 ns channel to 0.20 for the 1 µs channel. In the second case, a weak subcarrier tells us much less about whether its neighbor will also be weak.</p>
+        <div class="equation">
+          \[|\rho(\delta f)|=\frac{1}{\sqrt{1+(2\pi\,\delta f\,\tau_{\mathrm{rms}})^2}}.\]
+          <p>This is the theoretical curve for the exponential echo-power model. Here \(\delta f\) is the separation between two frequencies and \(\tau_{\mathrm{rms}}\) is the delay spread. At the same frequency separation, a larger delay spread gives a smaller correlation. That is why the red curve in <a href="#link-fig-1">Figure 1</a> falls faster.</p>
+        </div>
+        <figure class="project-figure" id="link-fig-1">
+          <a href="ofdm-frequency-correlation.png"><img src="ofdm-frequency-correlation.png" alt="Open full-size frequency correlation plot comparing 100 ns and 1 µs delay spread" width="1380" height="548" loading="lazy"></a>
+          <figcaption><strong>Figure 1.</strong> The red curve in the right panel falls faster than the blue one. A correlation close to one means the two frequencies tend to weaken together.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>3. Phase correction recovered much of the link</h2>
+        <p class="story-lead">Next, we let the transmitter and receiver disagree slightly on the carrier frequency.</p>
+        <p>We increased the frequency mismatch in small steps while keeping the noise level fixed relative to the bit energy. In <a href="#link-fig-2">Figure 2</a>, the blue circles show the result after phase correction. At zero offset, the error rate is about 0.3%. At an offset of 0.2 subcarrier spacings, it reaches about 2.9%.</p>
+        <div class="equation">
+          \[\varepsilon=\frac{f_{\mathrm{offset}}}{\Delta f},\qquad \Delta f=\frac{f_s}{N}.\]
+          <p>Here \(f_s\) is the sampling rate, \(\Delta f\) is the subcarrier spacing, and \(f_{\mathrm{offset}}\) is the carrier mismatch. With a 100 MHz sample rate and a 128-point FFT, the spacing is 781.25 kHz. An offset of \(\varepsilon=0.2\) is therefore about 156 kHz.</p>
+        </div>
+        <figure class="project-figure" id="link-fig-2">
+          <a href="ofdm-frequency-offset.png"><img src="ofdm-frequency-offset.png" alt="Open full-size BPSK error-rate plot with and without common phase correction" width="920" height="712" loading="lazy"></a>
+          <figcaption><strong>Figure 2.</strong> The black crosses show nearly one wrong bit in two at the nonzero offsets we tested without phase correction. The blue points show that correction helps, even as the error rate rises with offset.</figcaption>
+        </figure>
+        <p>The mismatch does two things. It rotates the received symbols together, which we can estimate and correct using known pilot symbols. It also lets energy from one subcarrier spill into the next. That spillover explains why correcting the rotation doesn’t remove all the errors.</p>
+      </section>
+      <section class="story-step">
+        <h2>4. A longer cyclic prefix protected against late echoes</h2>
+        <p class="story-lead">We turned off the frequency mismatch to see what late echoes could do on their own.</p>
+        <p>We compared cyclic prefixes of 8, 32, and 100 samples and gave the receiver the true channel gains. That let us isolate the effect of prefix length. At 20 dB in <a href="#link-fig-3">Figure 3</a>, the 8-sample prefix gives about 1.6% BER, while the 100-sample prefix brings it down to about 0.22%. The shorter prefix lets more echoes from one block spill into the next.</p>
+        <div class="equation">
+          \[T_{\mathrm{CP}}=\frac{N_{\mathrm{CP}}}{f_s},\qquad N_{\mathrm{CP}}\ge L-1.\]
+          <p>The first expression converts the prefix length \(N_{\mathrm{CP}}\) from samples to seconds at sampling rate \(f_s\). At 100 MHz, 8 samples cover 80 ns and 100 samples cover 1 µs. For a channel with \(L\) taps starting at zero delay, the second expression is the condition for the prefix to cover the last tap. <a href="#link-fig-3">Figure 3</a> shows how the shorter prefixes perform when some echoes extend past them.</p>
+        </div>
+        <figure class="project-figure" id="link-fig-3">
+          <a href="ofdm-cyclic-prefix.png"><img src="ofdm-cyclic-prefix.png" alt="Open full-size BPSK error-rate plot for three cyclic prefix lengths" width="922" height="700" loading="lazy"></a>
+          <figcaption><strong>Figure 3.</strong> The short-prefix errors (orange triangles) stay above the longer-prefix errors (blue circles), especially toward the right of the plot.</figcaption>
+        </figure>
+        <p>A longer prefix takes time that could carry data. The comparison gives a reason to size it for the echoes the link is meant to tolerate.</p>
+      </section>
+      <section class="story-step">
+        <h2>5. Interleaving helped when neighboring bits faded together</h2>
+        <p class="story-lead">Our last test asked whether distributing coded bits across the band could help the decoder recover from a deep fade.</p>
+        <p>We used rate-1/2 coding, which sends two coded bits for every original bit so the receiver has extra information to recover from errors. We then tested interleaving, which spreads nearby coded bits across different subcarriers so a weak part of the band is less likely to damage them together.</p>
+        <p>At 12 dB in <a href="#link-fig-4">Figure 4</a>, the solid blue line is about 0.0038 BER. The dotted blue line drops to about 0.00016 after interleaving. The black curves barely separate because flat fading weakens all subcarriers together.</p>
+        <figure class="project-figure" id="link-fig-4">
+          <a href="ofdm-coded-qpsk.png"><img src="ofdm-coded-qpsk.png" alt="Open full-size coded QPSK plot comparing interleaved and non-interleaved bit error rates" width="930" height="730" loading="lazy"></a>
+          <figcaption><strong>Figure 4.</strong> Where the blue curves separate, interleaving helps the receiver recover more bits. The black curves compare the same technique in flat fading.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>Conclusion</h2>
+        <p class="story-lead">The right fix depended on what was causing the errors.</p>
+        <p>The simulator let us isolate three separate design choices. The cyclic prefix protects the receiver from sufficiently short echoes, frequency synchronization keeps the subcarriers separated, and interleaving helps the decoder when different parts of the band fade differently. The prefix and coding comparisons used known channel gains so we could focus on those effects. <a href="ofdm-adaptive-bit-loading.html">The next project</a> adds pilot-based channel estimation and adaptive modulation.</p>
+      </section>
+      <a class="project-back" href="pet-projects.html">← All pet projects</a>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

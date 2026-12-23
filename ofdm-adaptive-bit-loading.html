@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OFDM Channel Estimation and Adaptive Bit Loading — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+    <figure class="project-banner project-banner--modulation">
+      <img src="ofdm-modulation-cover.png" alt="MATLAB heatmap of adaptive modulation choices across subcarriers and signal-to-noise ratios" width="1203" height="589">
+    </figure>
+    <div class="wrap paper-page project-story">
+      <h1>OFDM Channel Estimation and Adaptive Bit Loading</h1>
+      <blockquote class="project-summary"><p>We tested how a radio link can measure which frequencies are strong and send more bits where the signal can carry them.</p></blockquote>
+      <section class="story-step">
+        <h2>Introduction</h2>
+        <p class="story-lead">In our <a href="ofdm-link-simulation.html">first OFDM project</a>, we saw that one frequency can carry a strong signal while another fades.</p>
+        <p>Here we tested two ideas. First, we sent known symbols called <strong>pilots</strong> so the receiver could measure how the channel changed the signal. Then we tested <strong>adaptive bit loading</strong>, which means sending more bits on strong subcarriers and fewer on weak ones. For that second test, we gave the transmitter the true channel gains so we could measure the benefit of adaptation by itself.</p>
+        <p>The payoff appears in <a href="#loading-fig-4">Figure 4</a>. At a signal-to-noise ratio (SNR) of 20 dB, the adaptive link delivered about 635 correct bits per OFDM symbol. Using QPSK on every subcarrier delivered about 255 under the same 1% error-rate target.</p>
+      </section>
+      <section class="story-step">
+        <h2>1. What can a known symbol tell the receiver?</h2>
+        <p class="story-lead">We gave the receiver a few known symbols to measure what the channel was doing.</p>
+        <p>At each pilot, we divided what the receiver saw by what the transmitter sent. The result tells us how the channel changed that symbol. We then estimated the channel at the points between pilots.</p>
+        <div class="equation">
+          \[\widehat{H}[k]=\frac{Y[k]}{X[k]}\;\;\text{at a pilot}, \qquad \widehat{X}[k]=\frac{Y[k]}{\widehat{H}[k]}\;\;\text{on a data subcarrier}.\]
+          <p>\(X[k]\) is the known transmitted pilot, \(Y[k]\) is what the receiver observes, and \(\widehat{H}[k]\) is the estimated complex channel gain. Its magnitude describes how much the signal grew or shrank, and its angle describes how far the channel rotated it. Noise in \(Y[k]\) also affects the estimate.</p>
+          <p>For a data subcarrier, we use the gain estimated from nearby pilots to undo the channel’s effect. The result, \(\widehat{X}[k]\), is the receiver’s estimate of the sent symbol. If pilots are too far apart, the estimated gain can be inaccurate even when the received signal has little noise. That helps explain the upper curves in <a href="#loading-fig-1">Figure 1</a>.</p>
+        </div>
+        <p>In <a href="#loading-fig-1">Figure 1</a>, the left panel changes the number of pilot frequencies. The right changes how often pilots are sent over time. At 20 dB in the right panel, 20 pilot symbols still give about 11% BER, while 30 bring it below 1%. Pilots take up places that could carry data, so we looked for the point where adding more made little difference.</p>
+        <figure class="project-figure" id="loading-fig-1">
+          <a href="ofdm-pilot-frequency-time.png"><img src="ofdm-pilot-frequency-time.png" alt="Open full-size comparison of pilot density across subcarriers and OFDM symbols" width="1484" height="556" loading="lazy"></a>
+          <figcaption><strong>Figure 1.</strong> The left panel varies pilot frequencies. The right varies pilot symbols over time. In both panels, the upper curves show what happens when pilots are too far apart.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>2. Doubling the delay spread called for more pilots</h2>
+        <p class="story-lead">Next, we wanted to see whether the pilot spacing that worked at 100 ns would still work when echoes arrived farther apart.</p>
+        <p>We doubled the delay spread from 100 ns to 200 ns and kept the time spacing of the pilots fixed. At 20 dB in <a href="#loading-fig-2">Figure 2</a>, the 12-pilot error rate is below 1% for 100 ns but above 20% for 200 ns. With 24 pilots, both curves are below 1% at that point. The longer echoes made the channel change more from one frequency to the next, so we needed more closely spaced measurements.</p>
+        <figure class="project-figure" id="loading-fig-2">
+          <a href="ofdm-pilot-spacing.png"><img src="ofdm-pilot-spacing.png" alt="Open full-size QPSK error-rate plot comparing pilot counts at two delay spreads" width="800" height="570" loading="lazy"></a>
+          <figcaption><strong>Figure 2.</strong> Solid lines show 100 ns and dashed lines show 200 ns. Compare the orange 12-pilot pair with the purple 24-pilot pair near 20 dB.</figcaption>
+        </figure>
+        <p>The black line is what we would expect if the receiver knew the channel perfectly. The high, flat curves show that making the signal stronger relative to noise can only help so much when the receiver still can’t see what happens between pilots.</p>
+      </section>
+      <section class="story-step">
+        <h2>3. The modulation map followed the channel</h2>
+        <p class="story-lead">Once we understood how to measure the channel, we tested what a transmitter could do with that information.</p>
+        <p>Modulation is how we represent bits as signal symbols. BPSK has two possible symbols and carries one bit at a time. 64-QAM has 64 possible symbols and carries six bits, but the receiver needs a clearer signal to tell those symbols apart. We let the transmitter choose a modulation for each subcarrier while targeting at most one wrong bit per 100.</p>
+        <div class="equation">
+          \[b_k=\log_2 M_k,\qquad \overline{P}_b=\frac{\sum_{k\in\mathcal{A}} b_kP_{b,k}}{\sum_{k\in\mathcal{A}} b_k}.\]
+          <p>\(M_k\) is the number of constellation points on subcarrier \(k\), and \(b_k\) is the number of bits it carries per symbol. BPSK, QPSK, 16-QAM, and 64-QAM carry 1, 2, 4, and 6 bits respectively. In the average error rate, \(\mathcal{A}\) is the set of active subcarriers and \(P_{b,k}\) is the predicted BER on subcarrier \(k\). A subcarrier carrying six bits contributes six times the weight of one carrying a single bit.</p>
+        </div>
+        <p>We started with 64-QAM everywhere. If the predicted error rate was above 1%, we put fewer bits on the subcarrier with the most errors and tried again. We could also switch a subcarrier off and share its power among the others. In <a href="#loading-fig-3">Figure 3</a>, look near subcarrier 94. The gain dips sharply, and that part of the map uses fewer bits than the stronger frequencies nearby.</p>
+        <figure class="project-figure" id="loading-fig-3">
+          <a href="ofdm-adaptive-bit-loading.png"><img src="ofdm-adaptive-bit-loading.png" alt="Open full-size channel gain and adaptive modulation map" width="724" height="572" loading="lazy"></a>
+          <figcaption><strong>Figure 3.</strong> Read the channel gain in the top plot, then look down at the same subcarrier in the color map. The rows show the choices at 8, 12, 16, and 20 dB SNR.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>4. Adaptive modulation made better use of strong subcarriers</h2>
+        <p class="story-lead">Finally, we counted how many bits the receiver got right and compared that with using the same modulation across the band.</p>
+        <p>We measured throughput as the number of bits the receiver gets right in an OFDM symbol. In <a href="#loading-fig-4">Figure 4</a>, go up from 20 dB on the horizontal axis. The black adaptive curve is near 635 correct bits per symbol. The orange fixed-QPSK line is near 255. Both are evaluated against the 1% error target.</p>
+        <div class="equation">
+          \[\text{Correct bits per OFDM symbol}=\frac{N_{\mathrm{sent}}-N_{\mathrm{errors}}}{N_{\mathrm{symbols}}}.\]
+          <p>We count the bits sent, subtract the bits decoded incorrectly, and divide by the number of OFDM symbols in the test. This is why the vertical axis in <a href="#loading-fig-4">Figure 4</a> measures successfully received bits rather than the number of bits assigned by the transmitter.</p>
+        </div>
+        <p>In the noise-only channel, every subcarrier has the same gain. In slow flat fading, the gains rise and fall together. Frequency-selective fading gives strong and weak subcarriers within the same symbol, so the transmitter can use a higher modulation where the channel permits it and lower the modulation where it does not. The fixed-modulation curves count throughput only when the error rate meets the 1% target, which explains the steps in the plot.</p>
+        <p>The slow flat-fading test also benefited from adaptation. At 20 dB SNR, the adaptive link delivered about 585 correct bits per symbol, compared with about 255 for fixed QPSK under the same target. In that case, the advantage came from adjusting to changes over time. In the frequency-selective test below, the transmitter could also make different choices across frequencies within the same symbol.</p>
+        <figure class="project-figure" id="loading-fig-4">
+          <a href="ofdm-throughput.png"><img src="ofdm-throughput.png" alt="Open full-size comparison of adaptive and fixed modulation throughput" width="726" height="560" loading="lazy"></a>
+          <figcaption><strong>Figure 4.</strong> The fixed 16-QAM line steps up later because it needs a stronger signal to reach the error target. The adaptive curve rises as individual subcarriers become strong enough to carry more bits.</figcaption>
+        </figure>
+      </section>
+      <section class="story-step">
+        <h2>Conclusion</h2>
+        <p class="story-lead">The two experiments connect how well we can measure a channel with what we can do once we know it.</p>
+        <p>We found that pilot spacing matters most when the channel changes quickly between measurements. More pilots improved estimation in the longer-delay test, with an overhead cost. With known channel gains, adaptive bit loading improved throughput by assigning more bits to the stronger subcarriers. The throughput figures describe that known-channel experiment. A link that adapts from pilot estimates would also have to account for estimation error, pilot overhead, and feedback delay.</p>
+      </section>
+      <a class="project-back" href="pet-projects.html">← All pet projects</a>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
