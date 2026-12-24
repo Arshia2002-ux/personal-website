@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A NumPy project on reconstructing an image from pixel coordinates and synthesizing inputs for a convolutional network.">
+  <title>Learning to Draw with NumPy — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+  <link rel="canonical" href="https://arshia2002-ux.github.io/personal-website/learning-to-draw.html">
+  <script src="analytics.js" defer></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+    <figure class="project-banner">
+      <img src="neural-image-cover.jpg" alt="" width="256" height="256">
+    </figure>
+    <div class="wrap paper-page project-story">
+      <h1>Learning to Draw with NumPy</h1>
+      <blockquote class="project-summary"><p>We built two neural networks from scratch to see how one can reconstruct a photograph and how the other responds when we optimize the image itself.</p></blockquote>
+
+      <section class="story-step">
+        <h2>Introduction</h2>
+        <p class="story-lead">What happens if we ask a neural network to fill in a photograph using only a sample of its pixels?</p>
+        <p>In this CS 5814 coursework project, we used NumPy to explore two ways of building images with gradients. First, we learned a function that turns a pixel coordinate into a color. Then we trained a small convolutional network and ran the experiment in reverse. We chose an output we wanted and adjusted the input pixels to get it.</p>
+      </section>
+
+      <section class="story-step">
+        <h2>1. Reconstruct a photo from its coordinates</h2>
+        <p class="story-lead">We started with a photograph of flowers and gave the model the color at every other row and column.</p>
+        <p>Our multilayer perceptron took a normalized coordinate \(\mathbf v=(x,y)\) and predicted three numbers for red, green, and blue. At the end of training, we queried the model at every coordinate to reconstruct the full image. This let us see what it could fill in between the examples it had seen.</p>
+        <p>We ran the same experiment with raw coordinates, polynomial features, logarithmic features, and Fourier features. Fourier features turn each coordinate into a set of sine and cosine values at different spatial frequencies.</p>
+        <div class="equation">
+          \[\gamma(\mathbf v)=\big[\cos(2\pi B\mathbf v),\;\sin(2\pi B\mathbf v)\big].\]
+          <p>Each row of \(B\) sets a direction and frequency for one sine–cosine pair. The resulting inputs help the network represent color changes that happen over short distances.</p>
+        </div>
+        <figure class="project-figure vision-wide-figure" id="draw-reconstruction">
+          <a href="neural-image-reconstruction.png"><img src="neural-image-reconstruction.png" alt="Four 128 by 128 flower reconstructions, using raw, polynomial, logarithmic, and Fourier coordinates, followed by the original" width="2265" height="390" loading="lazy"></a>
+          <figcaption><strong>Figure 1.</strong> The 128 × 128 reconstructions. Compare the Fourier result, fourth from the left, with the original on the far right, especially around the flower edges.</figcaption>
+        </figure>
+        <p>We compared the reconstructions using peak signal-to-noise ratio (PSNR). A higher value means less average squared pixel error. The notebook measured PSNR over the full image grid, which includes the coordinates used in training.</p>
+        <div class="vision-table-wrap">
+          <table class="vision-table">
+            <caption>Full-grid reconstruction PSNR</caption>
+            <thead><tr><th scope="col">Coordinate mapping</th><th scope="col">32 × 32</th><th scope="col">128 × 128</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Raw</th><td>25.67 dB</td><td>23.73 dB</td></tr>
+              <tr><th scope="row">Polynomial</th><td>26.05 dB</td><td>24.13 dB</td></tr>
+              <tr><th scope="row">Logarithmic</th><td>25.13 dB</td><td>22.38 dB</td></tr>
+              <tr><th scope="row">Fourier</th><td>25.39 dB</td><td>25.82 dB</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Polynomial features gave the highest PSNR at 32 × 32. At 128 × 128, the Fourier reconstruction in <a href="#draw-reconstruction">Figure 1</a> led the comparison and improved the score by 2.09 dB over raw coordinates.</p>
+      </section>
+
+      <section class="story-step">
+        <h2>2. Train a convolutional network by hand</h2>
+        <p class="story-lead">Next, we wanted a small enough network that we could follow each gradient back to the pixels.</p>
+        <p>We implemented two convolution, ReLU, and max-pooling stages, followed by a single sigmoid output. Each convolution slides a filter across the image and takes a weighted sum. During backpropagation, max pooling routes the gradient to the input that supplied the maximum in each window.</p>
+        <p>We trained on four grayscale digit images with numeric targets of 0.25, 0.50, 0.75, and 1.00. The summed loss on those four examples fell from about 1.00 to 0.28. The first two outputs both ended at 0.50, so one matched its target and the other missed. The last two outputs reached about 0.74 and 0.98. This experiment tracked how the model fit the same four images it trained on.</p>
+      </section>
+
+      <section class="story-step">
+        <h2>3. Freeze the network and optimize the image</h2>
+        <p class="story-lead">Once we could compute the gradient with respect to a pixel, we could use it to change the image directly.</p>
+        <p>We initialized a 16 × 16 image with random values for each target. At each step, we computed how the current pixels affected the error between the model’s output and the chosen target. Then we updated the image and kept the network weights fixed.</p>
+        <div class="equation">
+          \[x_{t+1}=x_t-\eta\nabla_x L\big(f_\theta(x_t),y\big).\]
+          <p>Here \(x_t\) is the current image, \(y\) is the desired output, and \(\eta\) controls the size of each pixel update.</p>
+        </div>
+        <p>In <a href="#draw-synthesis">Figure 2</a>, the optimized inputs look like textured patches. For example, the third patch gives an output of 0.752 for a target of 0.75. The loss only asked the network to produce a number. Many different pixel arrangements can produce a similar response, so matching that number leaves the image’s shape largely unconstrained.</p>
+        <figure class="project-figure vision-wide-figure" id="draw-synthesis">
+          <a href="neural-image-synthesis.png"><img src="neural-image-synthesis.png" alt="Four textured grayscale images synthesized for different scalar targets" width="1200" height="360" loading="lazy"></a>
+          <figcaption><strong>Figure 2.</strong> Input images synthesized by optimizing pixels for the network’s four numeric targets.</figcaption>
+        </figure>
+      </section>
+
+      <section class="story-step">
+        <h2>Conclusion</h2>
+        <p class="story-lead">The two experiments showed how strongly image quality depends on what we ask the network to learn.</p>
+        <p>Reconstructing the flower photo gave the network a color target at each sampled location, and Fourier features helped at the larger resolution. Optimizing an input for a single number gave it far less information about what the image should look like. Building both networks in NumPy made it possible to trace how those choices affected the results.</p>
+      </section>
+      <a class="project-back" href="pet-projects.html?category=machine-learning">← Machine Learning projects</a>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

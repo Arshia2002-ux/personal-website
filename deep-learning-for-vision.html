@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A computer vision project covering self-supervised learning, CLIP adaptation, and Transformer image captioning.">
+  <title>From Pixels to Words — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+  <link rel="canonical" href="https://arshia2002-ux.github.io/personal-website/deep-learning-for-vision.html">
+  <script src="analytics.js" defer></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+    <figure class="project-banner project-banner--captioning">
+      <img src="pixels-to-words-cover.png" alt="A fox photograph breaks into pixels that form the lines of a caption" width="1983" height="793">
+    </figure>
+    <div class="wrap paper-page project-story">
+      <h1>From Pixels to Words</h1>
+      <blockquote class="project-summary"><p>We explored how models can learn visual features from image rotations, match images with text, and generate captions one word at a time.</p></blockquote>
+
+      <section class="story-step">
+        <h2>Introduction</h2>
+        <p class="story-lead">How much can a model learn about a picture before anyone tells it what the picture contains?</p>
+        <p>In this CS 5814 coursework project, we investigated that question through three experiments. We started by teaching a ResNet-18 to recognize image rotations. Then we used CLIP to classify images by comparing them with written descriptions. Finally, we built a Transformer decoder that could turn an image feature vector into a sentence.</p>
+      </section>
+
+      <section class="story-step">
+        <h2>1. Learn visual features from rotation</h2>
+        <p class="story-lead">We gave the network a task whose labels we could generate ourselves.</p>
+        <p>We rotated CIFAR-10 images by 0°, 90°, 180°, or 270° and asked the model to identify the angle. In <a href="#vision-rotation">Figure 1</a>, the rotated examples show what the network sees. Recognizing which way a car or an animal usually faces can help the model solve the rotation task, giving it a reason to learn features we can reuse for object classification.</p>
+        <figure class="project-figure" id="vision-rotation">
+          <a href="vision-rotation-examples.png"><img src="vision-rotation-examples.png" alt="CIFAR-10 images after rotations of 90 and 180 degrees" loading="lazy"></a>
+          <figcaption><strong>Figure 1.</strong> Rotated CIFAR-10 examples from the notebook. The rotation labels are 180°, 180°, 90°, and 90° from left to right.</figcaption>
+        </figure>
+        <p>We then replaced the rotation classifier with a ten-class object classifier. We compared three starting points and two ways of training. In the partial runs we updated the final residual block and classifier. In the full runs we updated every layer.</p>
+        <div class="vision-table-wrap">
+          <table class="vision-table">
+            <caption>CIFAR-10 test accuracy at the final epoch</caption>
+            <thead><tr><th scope="col">Starting weights</th><th scope="col">Partial</th><th scope="col">Full</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Random</th><td>45.45%</td><td>79.04%</td></tr>
+              <tr><th scope="row">ImageNet</th><td>71.38%</td><td>86.58%</td></tr>
+              <tr><th scope="row">Rotation</th><td>72.41%</td><td>84.52%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>When all layers were trainable, starting from rotation-trained weights improved accuracy by 5.48 percentage points over starting from random weights. ImageNet weights gave the highest accuracy in these runs.</p>
+      </section>
+
+      <section class="story-step">
+        <h2>2. Classify images with text and examples</h2>
+        <p class="story-lead">CLIP let us predict a class by asking which written description best matched an image.</p>
+        <p>We converted each image and each class prompt into vectors and compared them using cosine similarity. The vectors point in similar directions when CLIP finds a strong image–text match. We tried different prompt wordings on a 36-class ImageNet subset, then added a cache of labeled examples using Tip-Adapter.</p>
+        <p>Our zero-shot baseline reached a weighted F1 of 0.8424 on 3,600 test images. The training-free cache scored 0.7975. Training the adapter on the support set brought the score to 0.8838, a gain of about 4.1 percentage points over our zero-shot baseline. Weighted F1 summarizes how well the model predicts each class, taking both missed matches and incorrect matches into account.</p>
+      </section>
+
+      <section class="story-step">
+        <h2>3. Generate captions with a Transformer</h2>
+        <p class="story-lead">A classifier picks one label. A captioning model has to decide what to say next at every step.</p>
+        <p>We implemented scaled dot-product attention, positional encoding, and the decoder’s forward pass. During training, a causal mask lets each word attend to earlier words while hiding later words. A separate attention step connects the caption to the precomputed COCO image features. During generation, the decoder uses the image and the words it has generated so far to predict the next token.</p>
+        <div class="equation">
+          \[\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.\]
+          <p>Queries \(Q\) are what the model is looking for. Keys \(K\) are what it compares those queries with. Values \(V\) are the information it combines using the resulting weights. The scale factor keeps the dot products from growing too large as the key dimension \(d_k\) increases.</p>
+        </div>
+        <p>We first trained on only 100 examples as a check that the decoder could fit known captions. In <a href="#vision-loss">Figure 2</a>, the training loss drops steeply and reaches 0.024 by the end. This small-sample test measures how well the model fits those training examples. Caption quality on unseen images would require a separate evaluation.</p>
+        <figure class="project-figure" id="vision-loss">
+          <a href="vision-captioning-loss.png"><img src="vision-captioning-loss.png" alt="Transformer captioning training loss falls over 200 iterations on 100 examples" loading="lazy"></a>
+          <figcaption><strong>Figure 2.</strong> Training loss from the small-sample captioning experiment.</figcaption>
+        </figure>
+      </section>
+
+      <section class="story-step">
+        <h2>Conclusion</h2>
+        <p class="story-lead">The biggest lesson was that the way we adapt a model matters as much as where we start.</p>
+        <p>Rotation prediction gave ResNet-18 a stronger starting point for object classification. Training the CLIP adapter made the labeled examples useful in our experiment. For captioning, the small training run gave us a practical way to check that the Transformer’s components worked together before evaluating it on unseen images.</p>
+      </section>
+      <a class="project-back" href="pet-projects.html?category=machine-learning">← Machine Learning projects</a>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -6,7 +6,8 @@
   <title>OFDM Simulations — Arshia Saeidifar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="canonical" href="https://arshia2002-ux.github.io/personal-website/ofdm-projects.html">
   <script src="analytics.js" defer></script>
@@ -30,7 +31,7 @@
     <p>Two MATLAB projects on orthogonal frequency-division multiplexing (OFDM), from modeling channel impairments to adapting the signal to the channel.</p>
 
     <section class="section" id="frequency-offset" aria-labelledby="offset-heading">
-      <h2 id="offset-heading">OFDM Link Simulation</h2>
+      <h2 id="offset-heading">OFDM Under Stress: Echoes and Frequency Offset</h2>
       <p>I built an OFDM transmitter, multipath channel, and receiver in MATLAB. I tested how noise, fading, delay spread, and carrier frequency offset affect bit error rate (BER).</p>
       <figure class="project-figure">
         <img src="ofdm-frequency-offset.png" alt="BPSK error rate increases with frequency offset even after common phase correction." width="920" height="712">
@@ -40,7 +41,7 @@
     </section>
 
     <section class="section" id="adaptive-bit-loading" aria-labelledby="loading-heading">
-      <h2 id="loading-heading">Channel Estimation and Adaptive Bit Loading</h2>
+      <h2 id="loading-heading">More Bits on Better Tones: Adaptive OFDM</h2>
       <p>I extended the simulator to estimate the channel from pilot signals and assign a modulation to each subcarrier based on channel quality. I compared pilot spacing and tested the trade-off between throughput and error rate under noise and fading.</p>
       <figure class="project-figure">
         <img src="ofdm-adaptive-bit-loading.png" alt="The channel gain curve sits above a color-coded map of modulation choices across subcarriers at four SNR levels." width="724" height="572" loading="lazy">

@@ -28,7 +28,8 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <script src="scroll.js" defer></script>
   <link rel="canonical" href="https://arshia2002-ux.github.io/personal-website/">
@@ -42,19 +43,18 @@
       <a href="#news">News</a>
       <a href="publications.html">Publications</a>
       <a href="pet-projects.html">Pet Projects</a>
-      <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+      <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV" class="homepage-cv-link">CV</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
   </div>
   <main id="home">
     <div class="hero-band">
-    <button class="sky-motion-toggle" type="button" hidden>Pause sky motion</button>
     <section class="wrap hero" aria-labelledby="intro">
       <div class="hero-copy">
         <p class="label">Computer engineering PhD student</p>
         <h1 id="intro">Arshia<br><em>Saeidifar</em></h1>
-        <p class="intro">I’m a PhD student in computer engineering at Virginia Tech with interests in telecommunications, signals, and satellite systems. Here I share my papers and pet projects.</p>
+        <p class="intro">I’m a computer engineering PhD student at Virginia Tech. I’m interested in how wireless systems make the most of the signals they receive, from antenna arrays to satellite links. Here I share my papers and pet projects.</p>
       </div>
       <figure class="portrait-frame">
         <img class="portrait" src="arshia-saeidifar.jpg" alt="Arshia Saeidifar by a waterfront railing, with the city skyline behind him" width="813" height="630">
@@ -97,14 +97,50 @@
         </article>
       </div>
     </section>
-    <section id="projects" class="section listing-preview">
-      <h2><a href="pet-projects.html">Pet Projects <span aria-hidden="true">↗</span></a></h2>
-      <div class="project-grid">
+    <section id="projects" class="section listing-preview project-preview-section" aria-labelledby="wireless-heading">
+      <h2 id="wireless-heading">Wireless Communication Pet Projects</h2>
+      <div class="recent-project-grid">
+        <article class="project">
+          <a class="publication-card" href="mimo-channel-modeling.html">
+            <img class="signal-cover" src="channel-heatmap-cover.png" alt="" width="1000" height="440" loading="lazy">
+            <div class="project-copy">
+              <h3>MIMO in Motion: Fading, Correlation, and Capacity</h3>
+              <p>Simulating Doppler fading, antenna correlation, and channel capacity in MATLAB.</p>
+            </div>
+          </a>
+        </article>
+        <article class="project">
+          <a class="publication-card" href="beamforming-interference.html">
+            <img class="signal-cover" src="beamforming-filled-cover.png" alt="Two filled polar patterns colored by normalized power gain, from blue at zero to orange at peak gain" width="1000" height="440" loading="lazy">
+            <div class="project-copy">
+              <h3>Beamforming: Steer the Beam, Suppress Interference</h3>
+              <p>Comparing maximum-SNR, MMSE, and adaptive LMS beamforming in MATLAB.</p>
+            </div>
+          </a>
+        </article>
+        <article class="project">
+          <a class="publication-card" href="antenna-diversity.html">
+            <img class="signal-cover" src="diversity-channel-cover.png" alt="Illustrative MATLAB plot of four antenna paths fading at different times" width="1132" height="613" loading="lazy">
+            <div class="project-copy">
+              <h3>When One Antenna Fades: Antenna Diversity</h3>
+              <p>Testing receive combining, Alamouti coding, and transmit antenna selection in MATLAB.</p>
+            </div>
+          </a>
+        </article>
+        <article class="project">
+          <a class="publication-card" href="mimo-spatial-multiplexing.html">
+            <img class="signal-cover" src="mimo-lobe-cover.png" alt="MATLAB illustration of a rainbow-colored antenna beam and surrounding side lobes" width="761" height="436" loading="lazy">
+            <div class="project-copy">
+              <h3>Many Streams, One Band: MIMO-OFDM</h3>
+              <p>Comparing multi-antenna receivers, beamforming, and pilot-based channel estimation in MATLAB.</p>
+            </div>
+          </a>
+        </article>
         <article class="project">
           <a class="publication-card" href="ofdm-link-simulation.html">
             <img class="signal-cover signal-cover--mesh" src="ofdm-channel-mesh-cover.png" alt="MATLAB mesh of simulated OFDM channel amplitude across frequency and symbol index" width="1110" height="616" loading="lazy">
             <div class="project-copy">
-              <h3>OFDM Link Simulation</h3>
+              <h3>OFDM Under Stress: Echoes and Frequency Offset</h3>
               <p>Modeling multipath fading, noise, and carrier frequency offset in MATLAB.</p>
             </div>
           </a>
@@ -113,48 +149,46 @@
           <a class="publication-card" href="ofdm-adaptive-bit-loading.html">
             <img class="signal-cover signal-cover--modulation" src="ofdm-modulation-cover.png" alt="Text-free MATLAB heatmap of adaptive modulation across subcarriers and signal-to-noise ratios" width="1203" height="589" loading="lazy">
             <div class="project-copy">
-              <h3>OFDM Channel Estimation and Adaptive Bit Loading</h3>
+              <h3>More Bits on Better Tones: Adaptive OFDM</h3>
               <p>Estimating the channel from pilots and adapting modulation on each subcarrier.</p>
             </div>
           </a>
         </article>
+      </div>
+      <a class="more-pet-projects" href="pet-projects.html">More Wireless Pet Projects <span aria-hidden="true">→</span></a>
+    </section>
+    <section id="machine-learning-projects" class="section listing-preview project-preview-section" aria-labelledby="machine-learning-heading">
+      <h2 id="machine-learning-heading">Machine Learning Pet Projects</h2>
+      <div class="recent-project-grid">
         <article class="project">
-          <a class="publication-card" href="mimo-spatial-multiplexing.html">
-            <img class="signal-cover" src="mimo-lobe-cover.png" alt="MATLAB illustration of a rainbow-colored antenna beam and surrounding side lobes" width="761" height="436" loading="lazy">
+          <a class="publication-card" href="learning-by-playing.html">
+            <img class="signal-cover" src="rl-cartpole-cover.png" alt="" width="800" height="420" loading="lazy">
             <div class="project-copy">
-              <h3>MIMO Spatial Multiplexing and Beamforming</h3>
-              <p>Comparing multi-antenna receivers, beamforming, and pilot-based channel estimation in MATLAB.</p>
+              <h3>Learning by Playing</h3>
+              <p>Training DQN, Double DQN, and PPO agents in Breakout and CartPole.</p>
             </div>
           </a>
         </article>
         <article class="project">
-          <a class="publication-card" href="antenna-diversity.html">
-            <img class="signal-cover" src="diversity-channel-cover.png" alt="Illustrative MATLAB plot of four antenna paths fading at different times" width="1132" height="613" loading="lazy">
+          <a class="publication-card" href="learning-to-draw.html">
+            <img src="neural-image-cover.jpg" alt="" width="256" height="256" loading="lazy">
             <div class="project-copy">
-              <h3>Antenna Diversity in Fading Channels</h3>
-              <p>Testing receive combining, Alamouti coding, and transmit antenna selection in MATLAB.</p>
+              <h3>Learning to Draw with NumPy</h3>
+              <p>Reconstructing a photograph from coordinates and synthesizing images with a convolutional network.</p>
             </div>
           </a>
         </article>
         <article class="project">
-          <a class="publication-card" href="beamforming-interference.html">
-            <img class="signal-cover" src="beamforming-filled-cover.png" alt="Two filled polar patterns colored by normalized power gain, from blue at zero to orange at peak gain" width="1000" height="440" loading="lazy">
+          <a class="publication-card" href="deep-learning-for-vision.html">
+            <img class="captioning-cover" src="pixels-to-words-cover.png" alt="" width="1983" height="793" loading="lazy">
             <div class="project-copy">
-              <h3>Beamforming and Interference Suppression</h3>
-              <p>Comparing maximum-SNR, MMSE, and adaptive LMS beamforming in MATLAB.</p>
-            </div>
-          </a>
-        </article>
-        <article class="project">
-          <a class="publication-card" href="mimo-channel-modeling.html">
-            <img class="signal-cover" src="channel-heatmap-cover.png" alt="" width="1000" height="440" loading="lazy">
-            <div class="project-copy">
-              <h3>MIMO Channel Modeling</h3>
-              <p>Simulating Doppler fading, antenna correlation, and channel capacity in MATLAB.</p>
+              <h3>From Pixels to Words</h3>
+              <p>Learning from image rotations, adapting CLIP, and building a Transformer that writes captions.</p>
             </div>
           </a>
         </article>
       </div>
+      <a class="more-pet-projects" href="pet-projects.html?category=machine-learning">More Machine Learning Pet Projects <span aria-hidden="true">→</span></a>
     </section>
     <section id="cv" class="section" aria-labelledby="cv-heading">
       <div class="cv-heading">

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A reinforcement learning project on DQN, Double DQN, and PPO in Breakout and CartPole.">
+  <title>Learning by Playing — Arshia Saeidifar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+  <link rel="canonical" href="https://arshia2002-ux.github.io/personal-website/learning-by-playing.html">
+  <script src="analytics.js" defer></script>
+</head>
+<body id="home">
+  <div class="masthead">
+    <header class="wrap site-header">
+      <a class="wordmark" href="index.html">Arshia Saeidifar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#news">News</a>
+        <a href="publications.html">Publications</a>
+        <a href="pet-projects.html">Pet Projects</a>
+        <a href="Arshia-Saeidifar-CV.pdf" download aria-label="Download CV">CV</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+  </div>
+  <main class="project-detail">
+    <figure class="project-banner project-banner--beamforming">
+      <img src="rl-cartpole-cover.png" alt="A cart moves along a track to balance a tilted pole" width="800" height="420">
+    </figure>
+    <div class="wrap paper-page project-story">
+      <h1>Learning by Playing</h1>
+      <blockquote class="project-summary"><p>We trained reinforcement learning agents to play Atari Breakout and balance a pole, then used their learning curves to see how each approach improved.</p></blockquote>
+
+      <section class="story-step">
+        <h2>Introduction</h2>
+        <p class="story-lead">An agent learns by taking actions and seeing what happens next.</p>
+        <p>In this CS 5814 project, we first compared two ways to estimate the value of an action in Breakout. We then took Double DQN into CartPole, where the goal is to balance a pole by moving a cart. Finally, we returned to Breakout with PPO, which learns a policy directly.</p>
+      </section>
+
+      <section class="story-step">
+        <h2>1. Learn which actions are worth taking</h2>
+        <p class="story-lead">In Breakout, a good paddle movement can pay off several moves later.</p>
+        <p>A Deep Q-Network (DQN) estimates the future reward of each action. We stored transitions in a replay buffer and trained on batches drawn from that buffer. We used a separate target network to compute the learning target. Double DQN split the next-action calculation in two, using the online network to choose the action and the target network to estimate its value.</p>
+        <div class="equation">
+          \[y=r+\gamma(1-d)\,Q_{\mathrm{target}}\!\left(s',\arg\max_a Q_{\mathrm{online}}(s',a)\right).\]
+          <p>Here \(r\) is the immediate reward, \(s'\) is the next state, and \(d\) marks a terminal transition. The discount \(\gamma\) controls how much future rewards count. Splitting selection from evaluation can reduce overestimation.</p>
+        </div>
+        <p>We trained both agents for 2,000 episodes. Their logged reward averages ended at 7.21 for DQN and 10.01 for Double DQN. The <a href="#rl-breakout">Breakout curves</a> show the improvement over training. Both agents scored 12 in the recorded demonstrations, so the individual runs tell a different story from the averages.</p>
+        <figure class="project-figure" id="rl-breakout">
+          <a href="rl-dqn.png"><img src="rl-dqn.png" alt="DQN training reward curve for Breakout" loading="lazy"></a>
+          <a href="rl-double-dqn.png"><img src="rl-double-dqn.png" alt="Double DQN training reward curve for Breakout" loading="lazy"></a>
+          <figcaption><strong>Figure 1.</strong> DQN (top) and Double DQN (bottom) over 2,000 Breakout episodes.</figcaption>
+        </figure>
+      </section>
+
+      <section class="story-step">
+        <h2>2. Test Double DQN on CartPole</h2>
+        <p class="story-lead">In CartPole, each move nudges the cart left or right to keep the pole upright.</p>
+        <p>We trained for 600 episodes with exploration, then tested the learned policy by always choosing the action with the highest estimated value. In <a href="#rl-balance">Figure 2</a>, the training rewards still fluctuate late in the run. The last 100 training episodes averaged 190.4, while all ten greedy evaluation episodes reached the 500-point cap. The two numbers describe different settings, so comparing them directly would hide the effect of exploration.</p>
+        <figure class="project-figure vision-wide-figure" id="rl-balance">
+          <a href="rl-cartpole.png"><img src="rl-cartpole.png" alt="Double DQN CartPole training curves showing variable episode rewards" loading="lazy"></a>
+          <figcaption><strong>Figure 2.</strong> CartPole learning curves from the 600-episode training run.</figcaption>
+        </figure>
+      </section>
+
+      <section class="story-step">
+        <h2>3. Learn a policy directly with PPO</h2>
+        <p class="story-lead">We returned to Breakout to see what happens when the model learns action probabilities directly.</p>
+        <p>PPO uses an actor to choose actions and a critic to estimate future reward. We collected short gameplay rollouts, used the critic to estimate which actions did better than expected, and updated the actor. PPO clips the training objective when the new policy changes an action’s probability too far in the direction rewarded by the update.</p>
+        <p>In <a href="#rl-policy">Figure 3</a>, the rolling reward rises over the run. PPO averaged 27.19 across the last 100 episodes, reached a maximum training score of 49, and scored 42 in the recorded demonstration. These are results from this run. PPO took about 1.08 million environment steps, compared with about 493,000 for DQN and 560,000 for Double DQN, so equal episode counts did not give the agents equal interaction budgets.</p>
+        <figure class="project-figure vision-wide-figure" id="rl-policy">
+          <a href="rl-ppo.png"><img src="rl-ppo.png" alt="PPO Breakout training curves across 2,000 episodes" loading="lazy"></a>
+          <figcaption><strong>Figure 3.</strong> PPO training progress over 2,000 Breakout episodes.</figcaption>
+        </figure>
+      </section>
+
+      <section class="story-step">
+        <h2>Conclusion</h2>
+        <p class="story-lead">Learning curves, evaluation runs, and individual scores answer different questions.</p>
+        <p>Double DQN finished ahead of DQN on the logged Breakout reward average despite matching its recorded score. In CartPole, the greedy policy performed much better than the final exploratory training average. PPO finished with a higher Breakout reward average in its run and spent more environment steps collecting experience.</p>
+      </section>
+      <a class="project-back" href="pet-projects.html?category=machine-learning">← Machine Learning projects</a>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-content">
+      <span>Arshia Saeidifar</span>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

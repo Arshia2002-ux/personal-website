@@ -6,7 +6,8 @@
   <title>Pet Projects — Arshia Saeidifar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="canonical" href="https://arshia2002-ux.github.io/personal-website/pet-projects.html">
   <script src="analytics.js" defer></script>
@@ -26,12 +27,18 @@
   </div>
   <main class="wrap listing-page">
     <h1>Pet Projects</h1>
-    <div class="project-list">
+    <fieldset class="project-categories">
+      <legend class="project-categories-label">Project category</legend>
+      <input type="radio" name="project-category" id="category-wireless" checked>
+      <label for="category-wireless">Wireless Communication</label>
+      <input type="radio" name="project-category" id="category-ml">
+      <label for="category-ml">Machine Learning</label>
+      <div class="project-list category-wireless">
         <article class="project">
           <a class="publication-card" href="ofdm-link-simulation.html">
             <img class="signal-cover signal-cover--mesh" src="ofdm-channel-mesh-cover.png" alt="MATLAB mesh of simulated OFDM channel amplitude across frequency and symbol index" width="1110" height="616" loading="lazy">
             <div class="project-copy">
-              <h3>OFDM Link Simulation</h3>
+              <h3>OFDM Under Stress: Echoes and Frequency Offset</h3>
               <p>Modeling multipath fading, noise, and carrier frequency offset in MATLAB.</p>
             </div>
           </a>
@@ -40,7 +47,7 @@
           <a class="publication-card" href="ofdm-adaptive-bit-loading.html">
             <img class="signal-cover signal-cover--modulation" src="ofdm-modulation-cover.png" alt="Text-free MATLAB heatmap of adaptive modulation across subcarriers and signal-to-noise ratios" width="1203" height="589" loading="lazy">
             <div class="project-copy">
-              <h3>OFDM Channel Estimation and Adaptive Bit Loading</h3>
+              <h3>More Bits on Better Tones: Adaptive OFDM</h3>
               <p>Estimating the channel from pilots and adapting modulation on each subcarrier.</p>
             </div>
           </a>
@@ -49,7 +56,7 @@
           <a class="publication-card" href="mimo-spatial-multiplexing.html">
             <img class="signal-cover" src="mimo-lobe-cover.png" alt="MATLAB illustration of a rainbow-colored antenna beam and surrounding side lobes" width="761" height="436" loading="lazy">
             <div class="project-copy">
-              <h3>MIMO Spatial Multiplexing and Beamforming</h3>
+              <h3>Many Streams, One Band: MIMO-OFDM</h3>
               <p>Comparing multi-antenna receivers, beamforming, and pilot-based channel estimation in MATLAB.</p>
             </div>
           </a>
@@ -58,7 +65,7 @@
           <a class="publication-card" href="antenna-diversity.html">
             <img class="signal-cover" src="diversity-channel-cover.png" alt="Illustrative MATLAB plot of four antenna paths fading at different times" width="1132" height="613" loading="lazy">
             <div class="project-copy">
-              <h3>Antenna Diversity in Fading Channels</h3>
+              <h3>When One Antenna Fades: Antenna Diversity</h3>
               <p>Testing receive combining, Alamouti coding, and transmit antenna selection in MATLAB.</p>
             </div>
           </a>
@@ -67,7 +74,7 @@
           <a class="publication-card" href="beamforming-interference.html">
             <img class="signal-cover" src="beamforming-filled-cover.png" alt="Two filled polar patterns colored by normalized power gain, from blue at zero to orange at peak gain" width="1000" height="440" loading="lazy">
             <div class="project-copy">
-              <h3>Beamforming and Interference Suppression</h3>
+              <h3>Beamforming: Steer the Beam, Suppress Interference</h3>
               <p>Comparing maximum-SNR, MMSE, and adaptive LMS beamforming in MATLAB.</p>
             </div>
           </a>
@@ -76,13 +83,42 @@
           <a class="publication-card" href="mimo-channel-modeling.html">
             <img class="signal-cover" src="channel-heatmap-cover.png" alt="" width="1000" height="440" loading="lazy">
             <div class="project-copy">
-              <h3>MIMO Channel Modeling</h3>
+              <h3>MIMO in Motion: Fading, Correlation, and Capacity</h3>
               <p>Simulating Doppler fading, antenna correlation, and channel capacity in MATLAB.</p>
             </div>
           </a>
         </article>
       </div>
-    
+      <div class="project-list category-ml">
+        <article class="project">
+          <a class="publication-card" href="deep-learning-for-vision.html">
+            <img class="captioning-cover" src="pixels-to-words-cover.png" alt="" width="1983" height="793" loading="lazy">
+            <div class="project-copy">
+              <h3>From Pixels to Words</h3>
+              <p>Learning from image rotations, adapting CLIP, and building a Transformer that writes captions.</p>
+            </div>
+          </a>
+        </article>
+        <article class="project">
+          <a class="publication-card" href="learning-by-playing.html">
+            <img class="signal-cover" src="rl-cartpole-cover.png" alt="" width="800" height="420" loading="lazy">
+            <div class="project-copy">
+              <h3>Learning by Playing</h3>
+              <p>Training DQN, Double DQN, and PPO agents in Breakout and CartPole.</p>
+            </div>
+          </a>
+        </article>
+        <article class="project">
+          <a class="publication-card" href="learning-to-draw.html">
+            <img src="neural-image-cover.jpg" alt="" width="256" height="256" loading="lazy">
+            <div class="project-copy">
+              <h3>Learning to Draw with NumPy</h3>
+              <p>Reconstructing a photograph from coordinates and synthesizing images with a convolutional network.</p>
+            </div>
+          </a>
+        </article>
+      </div>
+    </fieldset>
   </main>
   <footer class="footer">
     <div class="wrap footer-content">
@@ -90,5 +126,10 @@
       <a href="#home">Back to top ↑</a>
     </div>
   </footer>
+  <script>
+    if (new URLSearchParams(window.location.search).get('category') === 'machine-learning') {
+      document.getElementById('category-ml').checked = true;
+    }
+  </script>
 </body>
 </html>
