@@ -298,6 +298,7 @@ h3 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); }
   object-position: left center;
 }
 .university-logo--kntu { height: 4.3rem; }
+[data-theme="dark"] .university-logo--vt { filter: brightness(1.85) saturate(.78); }
 .education-timeline h4 { margin: 0; font-size: 1.05rem; }
 .education-timeline p { margin: .12rem 0 0; color: #526174; }
 .education-timeline .education-meta { font-size: .88rem; }
